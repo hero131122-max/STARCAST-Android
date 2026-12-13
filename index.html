@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081426">
+<title>STARCAST | 천체관측 지수</title>
+<style>
+:root{color-scheme:dark;--bg:#071323;--panel:#10223a;--panel2:#142b47;--text:#f4f7ff;--muted:#9eb0ca;--line:#29415f;--accent:#8cc8ff;--good:#54d6a0;--warn:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17365a 0,#071323 55%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:2px;font-size:21px}.place{color:var(--muted);font-size:13px;margin-top:5px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--accent);font-size:12px}
+.hero{margin-top:22px;padding:22px;border:1px solid #315071;border-radius:24px;background:linear-gradient(145deg,#18385d,#10233d 65%,#101d32);text-align:center}
+.kicker{font-size:13px;color:#c3d9f4}.score{font-size:68px;font-weight:850;line-height:1.12;margin:10px 0 4px;letter-spacing:-3px}.score small{font-size:20px;letter-spacing:0;color:var(--muted)}.status{font-weight:750;color:var(--good);font-size:16px}.sub{font-size:12px;color:var(--muted);margin-top:9px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.card{background:rgba(16,34,58,.92);border:1px solid var(--line);border-radius:17px;padding:15px}.wide{grid-column:1/-1}.label{font-size:12px;color:var(--muted)}.value{font-size:22px;font-weight:750;margin-top:5px}.small{font-size:12px;color:var(--muted);line-height:1.5}
+h2{font-size:17px;margin:23px 2px 10px}.bars{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px}.hour{min-width:66px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 6px}.hour b{display:block;font-size:18px;margin:5px 0}.hour span{font-size:11px;color:var(--muted)}
+.day{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);font-size:13px}.day strong{font-size:16px}.tag{font-size:11px;border-radius:20px;padding:5px 8px;background:#193d43;color:var(--good)}
+.metric{margin-top:12px}.metrichead{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.track{height:7px;border-radius:10px;background:#263b55;margin-top:6px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#62b9ff,#56d6a3);border-radius:10px}
+button{background:#18385d;border:1px solid #416487;color:white;border-radius:12px;padding:10px 13px;font-weight:700}button:active{opacity:.75}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.notice{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px}.error{color:#ffb4a8}.footer{text-align:center;color:#7186a3;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">✦ STARCAST</div><div class="place">이천시 마장면 · 천체관측 날씨 분석</div></div><button id="refresh">새로고침 ↻</button></header>
+<section class="hero">
+<div class="kicker" id="date">오늘 밤 관측 지수</div>
+<div class="score" id="score">--<small>/100</small></div>
+<div class="status" id="status">날씨 데이터를 불러오는 중</div>
+<div class="sub" id="best">잠시만 기다려 주세요.</div>
+</section>
+<section class="grid">
+<div class="card"><div class="label">☁ 구름량 · 밤 평균</div><div class="value" id="cloud">--</div></div>
+<div class="card"><div class="label">☂ 강수확률 · 밤 최대</div><div class="value" id="rain">--</div></div>
+<div class="card"><div class="label">💧 습도 · 밤 평균</div><div class="value" id="humidity">--</div></div>
+<div class="card"><div class="label">🌬 풍속 · 밤 평균</div><div class="value" id="wind">--</div></div>
+<div class="card wide"><div class="row"><b>오늘 밤 시간별 관측 점수</b><span class="small">18시–다음 날 05시</span></div><div class="bars" id="hours"><div class="small">데이터 불러오는 중…</div></div></div>
+<div class="card wide"><div class="row"><b>이번 주 관측 전망</b><span class="small">7일</span></div><div id="week"></div></div>
+<div class="card wide">
+<b>🌙 달 정보</b><div class="value" id="moon">계산 중…</div><div class="small" id="mooninfo">달의 위상은 날짜를 기준으로 계산합니다.</div>
+</div>
+<div class="card wide">
+<b>🪐 행성 관측 안내</b><p class="small">행성은 날씨가 맑아도 지평선 아래에 있거나 태양빛에 가려지면 관측할 수 없습니다. 현재 버전은 행성의 실시간 고도·방위각 계산을 아직 연결하지 않았습니다.</p>
+</div>
+</section>
+<p class="notice" id="note">점수는 구름량 35점, 강수확률 20점, 습도 15점, 풍속 10점, 시정 20점 기준의 참고 지수입니다. 예보는 실제 하늘 상태와 다를 수 있습니다. 시정 자료가 없으면 해당 항목을 중립값으로 처리합니다.</p>
+<div class="footer">STARCAST 초기 버전 · 날씨 제공: Open-Meteo · 위치는 마장면 중심 좌표 기준</div>
+</main>
+<script>
+const LAT=37.25,LON=127.36;
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function scoreAt(i,w){
+ const cloud=w.hourly.cloud_cover[i]??100, rain=w.hourly.precipitation_probability[i]??0;
+ const hum=w.hourly.relative_humidity_2m[i]??75, wind=w.hourly.wind_speed_10m[i]??15;
+ const vis=w.hourly.visibility?.[i];
+ const visibility=vis==null?70:clamp((vis/1000-1)/9*100,0,100);
+ return Math.round(clamp((100-cloud)*.35+(100-rain)*.20+(100-hum)*.15+clamp(100-wind*3,0,100)*.10+visibility*.20,0,100));
+}
+function label(s){return s>=90?"최상의 관측 조건":s>=75?"관측 추천":s>=60?"조건부 관측":s>=40?"관측 비추천":"관측 어려움"}
+function fmtDate(s){return new Date(s+"T12:00:00").toLocaleDateString("ko-KR",{month:"numeric",day:"numeric",weekday:"short"})}
+function moonPhase(date){
+ const known=Date.UTC(2000,0,6,18,14), syn=29.530588853;
+ const age=((date.getTime()-known)/86400000%syn+syn)%syn;
+ const illumination=(1-Math.cos(2*Math.PI*age/syn))/2;
+ let name=age<1.85?"삭":age<5.54?"초승달":age<9.23?"상현달":age<12.92?"차오르는 볼록달":age<16.61?"보름달":age<20.30?"기우는 볼록달":age<23.99?"하현달":age<27.68?"그믐달":"삭에 가까움";
+ return {name,illumination:Math.round(illumination*100),age:age.toFixed(1)};
+}
+async function load(){
+ $("status").textContent="실시간 날씨를 불러오는 중…";$("status").style.color="var(--warn)";
+ try{
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover,precipitation_probability,relative_humidity_2m,wind_speed_10m,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=Asia%2FSeoul`;
+ const r=await fetch(url);if(!r.ok)throw new Error("날씨 서버 응답 오류");const w=await r.json();
+ const now=new Date(), today=now.toISOString().slice(0,10), start=18;
+ const night=[];w.hourly.time.forEach((t,i)=>{const d=new Date(t);if((t.slice(0,10)===today&&d.getHours()>=18)||(t.slice(0,10)===new Date(now.getTime()+86400000).toISOString().slice(0,10)&&d.getHours()<6))night.push(i)});
+ if(!night.length)throw new Error("오늘 밤 예보 자료가 없습니다.");
+ const scored=night.map(i=>({i,s:scoreAt(i,w),h:new Date(w.hourly.time[i]).getHours()}));
+ const avg=Math.round(scored.reduce((a,x)=>a+x.s,0)/scored.length), best=scored.reduce((a,b)=>b.s>a.s?b:a,scored[0]);
+ $("date").textContent=now.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"})+" · 오늘 밤 관측 지수";
+ $("score").innerHTML=avg+'<small>/100</small>';$("status").textContent=label(avg);$("status").style.color=avg>=75?"var(--good)":avg>=60?"var(--warn)":"#ffad9f";
+ $("best").textContent=`가장 좋은 예상 시간: ${String(best.h).padStart(2,"0")}:00 · ${best.s}점`;
+ const mean=k=>Math.round(night.reduce((a,i)=>a+(w.hourly[k][i]??0),0)/night.length);
+ $("cloud").textContent=mean("cloud_cover")+"%";$("rain").textContent=Math.max(...night.map(i=>w.hourly.precipitation_probability[i]??0))+"%";
+ $("humidity").textContent=mean("relative_humidity_2m")+"%";$("wind").textContent=(mean("wind_speed_10m")/3.6).toFixed(1)+" m/s";
+ $("hours").innerHTML=scored.map(x=>`<div class="hour"><span>${String(x.h).padStart(2,"0")}:00</span><b>${x.s}</b><span>점</span></div>`).join("");
+ $("week").innerHTML=w.daily.time.map((d,j)=>{
+  const indices=w.hourly.time.map((t,i)=>t.slice(0,10)===d&&([20,21,22,23,0,1,2,3,4].includes(new Date(t).getHours()))?i:-1).filter(i=>i>=0);
+  const s=indices.length?Math.round(indices.reduce((a,i)=>a+scoreAt(i,w),0)/indices.length):null;
+  return `<div class="day"><span>${fmtDate(d)}</span><strong>${s==null?"자료 없음":s+"점"}</strong><span class="tag">${s==null?"—":label(s)}</span></div>`;
+ }).join("");
+ const m=moonPhase(now);$("moon").textContent=m.name+" · 조명률 "+m.illumination+"%";$("mooninfo").textContent=`삭 이후 ${m.age}일째로 추정됩니다. 달의 실제 출몰 시각과 고도는 아직 반영하지 않은 근사 위상입니다.`;
+ $("note").textContent="마지막 업데이트: "+now.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+". 점수는 예보값으로 계산한 참고 지수이며, 빛공해·대기 투명도·실제 구름 변화를 완전히 반영하지 않습니다.";
+ }catch(e){$("status").textContent="날씨를 불러오지 못했습니다";$("status").style.color="#ffad9f";$("best").textContent=e.message+" · 인터넷 연결을 확인하고 새로고침해 주세요."}
+}
+$("refresh").addEventListener("click",load);load();
+</script>
+</body></html>
